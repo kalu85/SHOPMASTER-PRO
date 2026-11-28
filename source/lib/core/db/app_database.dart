@@ -25,7 +25,7 @@ class AppDatabase {
     if (existing != null) return existing;
     final opened = await openDatabase(
       await path,
-      version: 7,
+      version: 8,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -37,6 +37,7 @@ class AppDatabase {
         await _upgradeToV5(d);
         await _upgradeToV6(d);
         await _upgradeToV7(d);
+        await _upgradeToV8(d);
       },
       onUpgrade: (d, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createV2(d);
@@ -45,6 +46,7 @@ class AppDatabase {
         if (oldVersion < 5) await _upgradeToV5(d);
         if (oldVersion < 6) await _upgradeToV6(d);
         if (oldVersion < 7) await _upgradeToV7(d);
+        if (oldVersion < 8) await _upgradeToV8(d);
       },
     );
     _db = opened;
@@ -169,6 +171,24 @@ class AppDatabase {
         value INTEGER NOT NULL
       )
     ''');
+  }
+
+
+  /// v8: record invoice lifecycle events for traceability.
+  Future<void> _upgradeToV8(Database d) async {
+    await d.execute('''CREATE TABLE invoice_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      action TEXT NOT NULL CHECK (action IN ('created', 'updated', 'deleted')),
+      invoice_id INTEGER NOT NULL,
+      document_number TEXT NOT NULL,
+      document_kind TEXT NOT NULL,
+      document_total REAL NOT NULL,
+      created_at TEXT NOT NULL
+    )''');
+    await d.execute(
+      'CREATE INDEX idx_invoice_audit_created ON invoice_audit_logs(created_at)');
+    await d.execute(
+      'CREATE INDEX idx_invoice_audit_invoice ON invoice_audit_logs(invoice_id)');
   }
 
   /// v7: store batch and expiry details on purchase invoice lines.
