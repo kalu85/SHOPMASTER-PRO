@@ -7,12 +7,12 @@ import '../../core/utils/format.dart';
 class InvoiceAuditScreen extends StatelessWidget {
   const InvoiceAuditScreen({
     super.key,
-    required this.invoiceId,
-    required this.number,
+    this.invoiceId,
+    this.number,
   });
 
-  final int invoiceId;
-  final String number;
+  final int? invoiceId;
+  final String? number;
 
   String _actionLabel(String action) => switch (action) {
         'created' => 'Invoice created',
@@ -31,13 +31,13 @@ class InvoiceAuditScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Audit: $number')),
+      appBar: AppBar(title: Text(number == null ? 'Invoice audit trail' : 'Audit: $number')),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: FutureBuilder<List<Map<String, Object?>>>(
-            future: InvoiceRepository.instance.auditHistory(invoiceId),
+            future: InvoiceRepository.instance.auditHistory(invoiceId: invoiceId),
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
