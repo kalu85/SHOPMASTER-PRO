@@ -137,13 +137,15 @@ class BackupService {
       final tables = tableRows
           .map((row) => row['name']?.toString() ?? '')
           .toSet();
-      const requiredTables = {
-        'products',
-        'parties',
-        'invoices',
-        'invoice_items',
-        'counters',
-      };
+      final requiredTables = schemaVersion == 1
+          ? {'products', 'parties', 'stock_movements'}
+          : {
+              'products',
+              'parties',
+              'invoices',
+              'invoice_items',
+              'counters',
+            };
       return tables.containsAll(requiredTables);
     } catch (_) {
       // Invalid, truncated, unsupported, or unreadable files are rejected.
