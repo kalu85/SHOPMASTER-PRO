@@ -598,6 +598,18 @@ class InvoiceRepository {
     return rows.map(Invoice.fromMap).toList();
   }
 
+  /// Returns the newest audit events for one document.
+  Future<List<Map<String, Object?>>> auditHistory(int invoiceId) async {
+    final db = await _db;
+    return db.query(
+      'invoice_audit_logs',
+      where: 'invoice_id = ?',
+      whereArgs: [invoiceId],
+      orderBy: 'id DESC',
+      limit: 100,
+    );
+  }
+
   Future<List<InvoiceItem>> items(int invoiceId) async {
     final db = await _db;
     final rows = await db.query(
