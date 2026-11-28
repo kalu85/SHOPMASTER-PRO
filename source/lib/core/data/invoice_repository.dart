@@ -148,6 +148,8 @@ class InvoiceRepository {
       });
 
       await _applyEffects(txn, draft, items, invoiceId, number, now);
+      await _writeAudit(txn, action: 'created', invoiceId: invoiceId,
+          number: number, draft: draft, now: now);
       return number;
     });
   }
@@ -378,7 +380,10 @@ class InvoiceRepository {
       final itemRows = await txn
           .query('invoice_items', where: 'invoice_id = ?', whereArgs: [id]);
       final items = itemRows.map(InvoiceItem.fromMap).toList();
-      await _reverse(txn, old, items, DateTime.now().toIso8601String());
+      final now = DateTime.now().toIso8601String();
+      await _reverse(txn, old, items, now);
+      await _writeAudit(txn, action: 'deleted', invoiceId: id,
+          number: old.number, draft: old, now: now);
       await txn.delete('invoice_items', where: 'invoice_id = ?', whereArgs: [id]);
       await txn.delete('invoices', where: 'id = ?', whereArgs: [id]);
     });
@@ -408,6 +413,26 @@ class InvoiceRepository {
         whereArgs: [id],
       );
       await _applyEffects(txn, draft, items, id, old.number, now);
+      await _writeAudit(txn, action: 'updated', invoiceId: id,
+          number: old.number, draft: draft, now: now);
+    });
+  }
+
+  Future<void> _writeAudit(
+    Transaction txn, {
+    required String action,
+    required int invoiceId,
+    required String number,
+    required Invoice draft,
+    required String now,
+  }) async {
+    await txn.insert('invoice_audit_logs', {
+      'action': action,
+      'invoice_id': invoiceId,
+      'document_number': number,
+      'document_kind': '${draft.kind.name}:${docTypeToDb(draft.docType)}',
+      'document_total': draft.grandTotal,
+      'created_at': now,
     });
   }
 
