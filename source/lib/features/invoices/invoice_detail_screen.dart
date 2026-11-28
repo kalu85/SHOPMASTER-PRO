@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/serials.dart';
 import 'invoice_pdf_screen.dart';
+import 'invoice_audit_screen.dart';
 
 /// Read-only view of a saved document with PDF, print and share.
 class InvoiceDetailScreen extends StatelessWidget {
@@ -84,6 +85,13 @@ class InvoiceDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(inv.number),
         actions: [
+          IconButton(
+            tooltip: 'Audit history',
+            icon: const Icon(Icons.history_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => InvoiceAuditScreen(invoiceId: inv.id!, number: inv.number),
+            )),
+          ),
           IconButton(
             tooltip: 'Edit',
             icon: const Icon(Icons.edit_rounded),

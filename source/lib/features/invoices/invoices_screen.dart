@@ -10,6 +10,7 @@ import '../../core/widgets/confirm_dialog.dart';
 import '../../core/utils/format.dart';
 import 'invoice_detail_screen.dart';
 import 'invoice_form_screen.dart';
+import 'invoice_audit_screen.dart';
 
 /// Sale Counter (green) and Purchase Counter (purple): history plus "New".
 class InvoicesScreen extends StatefulWidget {
@@ -226,19 +227,35 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  controller: _search,
-                  onChanged: (_) => _scheduleLoad(),
-                  decoration: InputDecoration(
-                    hintText: 'Search number, name or phone',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    filled: true,
-                    fillColor: AppColors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (_) => _scheduleLoad(),
+                        decoration: InputDecoration(
+                          hintText: 'Search number, name or phone',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          filled: true,
+                          fillColor: AppColors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      tooltip: 'Invoice audit trail',
+                      icon: const Icon(Icons.history_rounded),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const InvoiceAuditScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(child: _content()),
