@@ -599,14 +599,14 @@ class InvoiceRepository {
   }
 
   /// Returns the newest audit events for one document.
-  Future<List<Map<String, Object?>>> auditHistory(int invoiceId) async {
+  Future<List<Map<String, Object?>>> auditHistory({int? invoiceId}) async {
     final db = await _db;
     return db.query(
       'invoice_audit_logs',
-      where: 'invoice_id = ?',
-      whereArgs: [invoiceId],
+      where: invoiceId == null ? null : 'invoice_id = ?',
+      whereArgs: invoiceId == null ? null : [invoiceId],
       orderBy: 'id DESC',
-      limit: 100,
+      limit: invoiceId == null ? 300 : 100,
     );
   }
 
