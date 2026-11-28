@@ -119,8 +119,34 @@ class BackupService {
         options: OpenDatabaseOptions(readOnly: true),
       );
       final result = await candidate.rawQuery('PRAGMA integrity_check');
-      return result.length == 1 &&
+      final integrityOk = result.length == 1 &&
           result.first.values.single?.toString().toLowerCase() == 'ok';
+      if (!integrityOk) return false;
+
+      // A valid SQLite file is not necessarily a SHOPMASTER database.
+      // Check the schema before it can be selected for a destructive restore.
+      final versionRows = await candidate.rawQuery('PRAGMA user_version');
+      final schemaVersion = versionRows.isEmpty
+          ? 0
+          : (versionRows.first.values.first as num?)?.toInt() ?? 0;
+      if (schemaVersion < 1 || schemaVersion > 8) return false;
+
+      final tableRows = await candidate.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      );
+      final tables = tableRows
+          .map((row) => row['name']?.toString() ?? '')
+          .toSet();
+      final requiredTables = schemaVersion == 1
+          ? {'products', 'parties', 'stock_movements'}
+          : {
+              'products',
+              'parties',
+              'invoices',
+              'invoice_items',
+              'counters',
+            };
+      return tables.containsAll(requiredTables);
     } catch (_) {
       // Invalid, truncated, unsupported, or unreadable files are rejected.
       return false;
